@@ -43,7 +43,7 @@
     "active": false,
     "cost": null,
     "boxQty": null,
-    "sort": 2
+    "sort": 3
   },
   {
     "id": "P003",
@@ -66,7 +66,7 @@
     "active": true,
     "cost": null,
     "boxQty": null,
-    "sort": 3
+    "sort": 4
   },
   {
     "id": "P004",
@@ -113,7 +113,7 @@
     "active": true,
     "cost": null,
     "boxQty": null,
-    "sort": 5
+    "sort": 6
   },
   {
     "id": "P006",
@@ -137,7 +137,7 @@
     "active": true,
     "cost": null,
     "boxQty": null,
-    "sort": 6
+    "sort": 7
   },
   {
     "id": "P007",
@@ -160,7 +160,7 @@
     "active": false,
     "cost": null,
     "boxQty": null,
-    "sort": 7
+    "sort": 8
   },
   {
     "id": "P008",
@@ -207,7 +207,7 @@
     "active": true,
     "cost": null,
     "boxQty": null,
-    "sort": 9
+    "sort": 10
   },
   {
     "id": "P010",
@@ -280,23 +280,22 @@
   {
     "id": "P013",
     "storyIds": [],
-    "category": "蜂蜜",
-    "tag": "🍯 一支湯匙裡的整座山",
-    "title": "【小蜜蜂的陽光】台灣龍眼蜜・咸豐草蜜",
-    "price": "NT$ 600 / 瓶",
-    "priceNum": 600,
+    "category": "其他好物",
+    "tag": "🍯 南投中寮・蜂農自家蜂場",
+    "title": "【娘家中寮】蜂王乳・蜂巢裡的珍貴禮物",
+    "price": "NT$ 1500 / 瓶",
+    "priceNum": 1500,
     "unit": "瓶",
-    "img": "./images/honey-longan.jpg",
-    "desc": "小蜜蜂每天清晨飛出蜂巢，不貪心，只採一點點花蜜。牠飛過龍眼花，也飛過咸豐草花，把陽光的香氣帶回蜂巢，跟朋友們一起慢慢釀。",
+    "img": "./images/royal-jelly-P013.jpg",
+    "desc": "南投中寮的蜂巢裡，工蜂分泌的乳狀物質，是蜂王從小到大吃的食物。蜂農自採、低溫保存，產地與來源寫清楚。一份來自蜂巢的禮物，一份來自家鄉的真心。",
     "features": [
-      "龍眼蜜與咸豐草蜜分開採收，香氣有層次：一杯是果香，一杯是草香",
-      "每一瓶都有 QR 碼，掃一下就知道來自哪一座山、哪一片花田",
-      "結晶是自然現象，隔水溫熱就會回復；挖一匙配溫水或吐司都好",
-      "一歲以下嬰兒不宜食用（蜂蜜製品，請勿餵食嬰幼兒）"
+      "產地：南投中寮，蜂農自家蜂場",
+      "含蛋白質、胺基酸、脂肪酸及部分維生素、礦物質（依產品標示）",
+      "冷凍或冷藏保存，取用請用乾燥潔淨的湯匙",
+      "對蜂產品過敏、氣喘體質、孕婦與幼童，食用前請先諮詢醫師"
     ],
     "active": true,
     "cost": null,
-    "boxQty": null,
-    "sort": 13
+    "boxQty": null
   }
 ]
