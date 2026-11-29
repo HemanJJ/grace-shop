@@ -113,6 +113,41 @@ def sync_dist() -> None:
                         shutil.copy2(item, target)
 
 
+# 只留在這台 Mac 的檔案：自動 git 時一律排除，絕不進版控
+PRIVATE_PATHS = ("admin_cms.py", "cms_password.txt", "HANDOFF.md", "netlify.toml")
+
+
+def git_commit(msg: str) -> dict:
+    """發布成功後自動留一個版本。只 commit、不 push（推上去交給每日備份）。"""
+    if not (BASE / ".git").exists():
+        return {"ok": False, "msg": "這個資料夾沒有 git，略過"}
+    try:
+        add = ["git", "add", "-A"] + [f":(exclude){p}" for p in PRIVATE_PATHS]
+        subprocess.run(add, cwd=str(BASE), capture_output=True, text=True)
+
+        staged = subprocess.run(["git", "diff", "--cached", "--quiet"], cwd=str(BASE))
+        if staged.returncode == 0:
+            return {"ok": True, "msg": "內容沒有變更，不需要建立版本", "commit": "", "ahead": ""}
+
+        have_ident = subprocess.run(
+            ["git", "config", "user.email"], cwd=str(BASE), capture_output=True, text=True
+        ).stdout.strip()
+        cmd = ["git"]
+        if not have_ident:
+            cmd += ["-c", "user.name=grace-cms", "-c", "user.email=cms@localhost"]
+        cmd += ["commit", "-m", msg]
+        c = subprocess.run(cmd, cwd=str(BASE), capture_output=True, text=True)
+
+        head = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=str(BASE),
+                              capture_output=True, text=True).stdout.strip()
+        ahead = subprocess.run(["git", "rev-list", "--count", "@{upstream}..HEAD"], cwd=str(BASE),
+                               capture_output=True, text=True).stdout.strip()
+        return {"ok": c.returncode == 0, "commit": head, "ahead": ahead,
+                "msg": (c.stdout + c.stderr)[-300:]}
+    except Exception as e:
+        return {"ok": False, "msg": f"{type(e).__name__}: {e}"}
+
+
 def publish() -> dict:
     synced = sync_d1()          # 先讓收單用的資料庫跟上價錢
     sync_dist()
@@ -127,7 +162,14 @@ def publish() -> dict:
         m = re.search(r"https://[0-9a-f]+\.grace-coffee\.pages\.dev", out)
         if m:
             url = m.group(0)
-        return {"ok": r.returncode == 0, "url": url, "log": out[-3000:], "sync": synced}
+        ok = r.returncode == 0
+        git = git_commit(f"CMS 發布 {time.strftime('%m-%d %H:%M')}") if ok else {
+            "ok": False, "msg": "發布沒成功，不建立版本"}
+        if ok and git.get("ok"):
+            out += f"\n[git] 已建立版本 {git.get('commit') or '（無變更）'}（ahead {git.get('ahead') or 0}，尚未 push）\n"
+        elif ok:
+            out += f"\n[git] 沒有建立版本：{git.get('msg', '')}\n"
+        return {"ok": ok, "url": url, "log": out[-3000:], "sync": synced, "git": git}
     except Exception as e:
         return {"ok": False, "url": "", "log": f"{type(e).__name__}: {e}", "sync": synced}
 

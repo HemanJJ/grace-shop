@@ -28,3 +28,4 @@ order-api/看單密碼.txt
 # 2026-11-25：備份檔不進版控
 *.bak-*
 *.bak-last
+cms_password.txt
