@@ -166,7 +166,10 @@ def publish() -> dict:
         git = git_commit(f"CMS 發布 {time.strftime('%m-%d %H:%M')}") if ok else {
             "ok": False, "msg": "發布沒成功，不建立版本"}
         if ok and git.get("ok"):
-            out += f"\n[git] 已建立版本 {git.get('commit') or '（無變更）'}（ahead {git.get('ahead') or 0}，尚未 push）\n"
+            if git.get("commit"):
+                out += f"\n[git] 已建立版本 {git['commit']}（ahead {git.get('ahead') or 0}，尚未 push）\n"
+            else:
+                out += "\n[git] 內容沒變，沒有新版本\n"
         elif ok:
             out += f"\n[git] 沒有建立版本：{git.get('msg', '')}\n"
         return {"ok": ok, "url": url, "log": out[-3000:], "sync": synced, "git": git}
