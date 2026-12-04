@@ -6,6 +6,8 @@
   'use strict';
 
   var CFG = {
+    fab: true,
+    frameUrl: 'https://zhenhejia.dearfly.com.tw/ai-xiaohe.html',
     productsUrl: './products.json',
     lineUrl: 'https://line.me/ti/p/6JEefKVPSw',
     apiBase: 'https://grace-order-api.difly.workers.dev',
@@ -74,6 +76,7 @@
       chips(['加 LINE 好友', '我要團購']);
       return;
     }
+    if (/購物車|清單/.test(t)) { openCart(); return; }
     if (/加.*line|好友/.test(t)) {
       say('點下面這顆就加我 LINE 👇');
       var b = document.createElement('button');
@@ -102,44 +105,32 @@
     root.innerHTML =
       '<button class="ag-fab" type="button" aria-label="阿光"><span>光</span></button>' +
       '<div class="ag-panel" role="dialog" aria-label="阿光">' +
-        '<div class="ag-head"><div class="ag-ava">光</div><div><b>阿光</b><small>陪你挑一支咖啡</small></div>' +
+        '<div class="ag-head"><div class="ag-ava">光</div><div><b>阿光</b><small>真禾佳・咖啡與掛耳包</small></div>' +
           '<button class="ag-close" type="button" aria-label="關閉">✕</button></div>' +
-        '<div class="ag-body"></div>' +
-        '<div class="ag-chips"></div>' +
-        '<div class="ag-input"><input type="text" placeholder="想找什麼？例如：送長輩"><button type="button">➤</button></div>' +
+        '<div class="ag-frame-wrap"><iframe class="ag-frame" title="問阿光" loading="lazy" allow="clipboard-write"></iframe></div>' +
       '</div>';
     document.body.appendChild(root);
+    if (CFG.fab === false) root.querySelector('.ag-fab').style.display = 'none';
 
     el = {
       fab: root.querySelector('.ag-fab'),
       panel: root.querySelector('.ag-panel'),
-      body: root.querySelector('.ag-body'),
-      chips: root.querySelector('.ag-chips'),
-      close: root.querySelector('.ag-close'),
-      input: root.querySelector('.ag-input input'),
-      send: root.querySelector('.ag-input button')
+      frame: root.querySelector('.ag-frame'),
+      close: root.querySelector('.ag-close')
     };
 
     el.fab.onclick = open;
     el.close.onclick = close;
-    el.send.onclick = function () {
-      var v = el.input.value.trim();
-      if (!v) return;
-      el.input.value = '';
-      say(v, true);
-      setTimeout(function () { handle(v); }, 150);
-    };
-    el.input.addEventListener('keydown', function (e) { if (e.key === 'Enter') el.send.click(); });
   }
 
   function open() {
     el.panel.classList.add('on');
     if (!el.opened) {
       el.opened = true;
-      say('我是阿光，這個電台的店員。\n想找咖啡、送長輩，或問團購，直接跟我說。');
-      chips(['今天想喝咖啡', '送長輩', '我要團購', '怎麼買']);
+      if (el.frame && !el.frame.src) el.frame.src = CFG.frameUrl;
     }
   }
+  function openCart(){ if (global.Assistant && global.Assistant.open) { close(); global.Assistant.open(); } }
   function close() { el.panel.classList.remove('on'); }
 
   async function init(opts) {
