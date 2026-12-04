@@ -1,147 +1,138 @@
 /*!
- * 阿光：這個站的導購小助手（規則式，不接 AI、不讀故事資料）
- * 只用 products.json 的價格，避免自己編數字。
+ * 阿光（問小禾）：這個站中間那顆大圓打開的對話框
+ * 內容走真禾佳知識庫（經由我們的 Worker 代理，避免跨網域）
+ * 不碰購物車。
  */
 (function (global) {
   'use strict';
 
   var CFG = {
-    fab: true,
-    frameUrl: 'https://zhenhejia.dearfly.com.tw/ai-xiaohe.html',
-    productsUrl: './products.json',
-    lineUrl: 'https://line.me/ti/p/6JEefKVPSw',
-    apiBase: 'https://grace-order-api.difly.workers.dev',
-    storageKey: 'ag_state_v1'
+    api: 'https://grace-order-api.difly.workers.dev/api/xiaohe',
+    site: 'https://zhenhejia.dearfly.com.tw/',
+    fab: true
   };
 
-  var products = [];
   var el = {};
-  var last = null;
+  var busy = false;
 
-  function money(n) { return 'NT$' + Number(n || 0).toLocaleString('zh-TW'); }
-  function find(id) { return products.filter(function (p) { return p.id === id; })[0]; }
-  function active() { return products.filter(function (p) { return p.active !== false; }); }
+  var CHIPS = [
+    '💰 500元打樣含什麼',
+    '📦 打樣流程',
+    '☕ 一磅多少錢',
+    '🌾 豆單有哪些'
+  ];
 
-  function say(text, me) {
+  var GREET = '您好，我是真禾佳的小幫手 🌾\n豆單、風味、打樣、客製、價格都可以問；\n要談合作或系統，說「找何總監」，想直接聊就說「找真人」。';
+
+  function bubble(text, me) {
     var w = document.createElement('div');
     w.className = 'ag-msg' + (me ? ' me' : '');
-    w.innerHTML = '<div class="ag-b"></div>';
-    w.firstChild.textContent = text;
+    var b = document.createElement('div');
+    b.className = 'ag-b';
+    b.textContent = text;
+    w.appendChild(b);
     el.body.appendChild(w);
     el.body.scrollTop = el.body.scrollHeight;
   }
 
-  function chips(list) {
+  function setChips(list) {
     el.chips.innerHTML = '';
     list.forEach(function (t) {
       var b = document.createElement('button');
-      b.className = 'ag-chip'; b.type = 'button'; b.textContent = t;
-      b.onclick = function () { say(t, true); setTimeout(function () { handle(t); }, 120); };
+      b.type = 'button';
+      b.className = 'ag-chip';
+      b.textContent = t;
+      b.onclick = function () { ask(t.replace(/^[^\u4e00-\u9fa5A-Za-z0-9]+/, '').trim()); };
       el.chips.appendChild(b);
     });
   }
 
-  /* ── 對話（全部寫死規則，不會亂編） ── */
-  function handle(q) {
-    var t = String(q || '');
-    var c = find('P005');   // 咖啡
-    var tea = find('P003');
-    var honey = find('P012');
+  async function ask(q) {
+    q = String(q || '').trim();
+    if (!q || busy) return;
+    bubble(q, true);
+    busy = true;
+    var typing = document.createElement('div');
+    typing.className = 'ag-msg';
+    typing.innerHTML = '<div class="ag-b ag-typing">問小禾正在查知識庫…</div>';
+    el.body.appendChild(typing);
+    el.body.scrollTop = el.body.scrollHeight;
 
-    if (/咖啡|拿鐵|濾掛/.test(t)) {
-      say('今天想喝的，我推薦這支：\n\n' + (c ? c.title : '牧者的晨更陪伴') +
-          '\n半低因濾掛，早上喝不心悸。' +
-          (c ? '\n一盒 ' + money(c.priceNum) + '。' : ''));
-      chips(['怎麼買', '送長輩', '我要團購']);
-      return;
+    try {
+      var r = await fetch(CFG.api, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ q: q })
+      });
+      var d = await r.json();
+      typing.remove();
+      bubble(d.ok ? d.reply : (d.message || '問小禾目前連不上，請稍後再試。'));
+      if (!d.ok || !d.hit) setChips(CHIPS.concat(['🙋 找真人']));
+      else setChips(CHIPS);
+    } catch (e) {
+      typing.remove();
+      bubble('連線不穩，請再試一次。');
     }
-    if (/送|長輩|禮/.test(t)) {
-      var lines = ['送長輩我會挑這兩支：'];
-      if (c) lines.push('・' + c.title.replace(/【.*?】/, '').slice(0, 18) + '… ' + money(c.priceNum));
-      if (tea) lines.push('・' + tea.title.replace(/【.*?】/, '').slice(0, 18) + '… ' + money(tea.priceNum));
-      lines.push('\n兩支都是零咖啡因或半低因，晚上喝也安心。');
-      say(lines.join('\n'));
-      chips(['怎麼買', '我要團購', '看購物車']);
-      return;
-    }
-    if (/團購|批發|大量|便宜/.test(t)) {
-      say('團購用「湊件數」算，同一樣商品自己湊：\n\n' +
-          '・滿 50 件 9 折\n・滿 100 件 8 折\n・滿 200 件 7 折\n\n' +
-          '不同商品不併計算，因為成本不一樣。滿 1,000 免運。');
-      chips(['怎麼買', '加 LINE 好友']);
-      return;
-    }
-    if (/怎麼買|付款|付錢|匯款|line pay/i.test(t)) {
-      say('兩種方式：\n\n① 站上按「逛好物」→ 加入 → 結帳，會產生訂單編號，我這邊收得到。\n② 直接加我的 LINE，我用人工跟你對。\n\n匯款或 LINE Pay 都可以，出貨前會再跟你確認。');
-      chips(['加 LINE 好友', '我要團購']);
-      return;
-    }
-    if (/購物車|清單/.test(t)) { openCart(); return; }
-    if (/加.*line|好友/.test(t)) {
-      say('點下面這顆就加我 LINE 👇');
-      var b = document.createElement('button');
-      b.className = 'ag-chip'; b.type = 'button'; b.textContent = '➕ 加 LINE 好友';
-      b.onclick = function () { location.href = CFG.lineUrl; };
-      el.chips.innerHTML = ''; el.chips.appendChild(b);
-      return;
-    }
-    if (/蜂蜜|龍眼|蜂王/.test(t) && honey) {
-      say(honey.title + '\n' + money(honey.priceNum) + '／' + (honey.unit || '瓶') + '。\n\n' +
-          (honey.desc || '').slice(0, 60));
-      chips(['怎麼買', '我要團購']);
-      return;
-    }
-    if (/你好|嗨|hi|在嗎/i.test(t) && t.length <= 8) {
-      say('我在。想找咖啡、送長輩，還是問團購？');
-      chips(['今天想喝咖啡', '送長輩', '我要團購', '怎麼買']);
-      return;
-    }
-    say('這句我不確定。你可以問我：咖啡、送長輩、團購、怎麼付款。');
-    chips(['今天想喝咖啡', '送長輩', '我要團購', '怎麼買']);
+    busy = false;
   }
 
   function build() {
     var root = document.createElement('div');
     root.innerHTML =
       '<button class="ag-fab" type="button" aria-label="阿光"><span>光</span></button>' +
-      '<div class="ag-panel" role="dialog" aria-label="阿光">' +
-        '<div class="ag-head"><div class="ag-ava">光</div><div><b>阿光</b><small>真禾佳・咖啡與掛耳包</small></div>' +
-          '<button class="ag-close" type="button" aria-label="關閉">✕</button></div>' +
-        '<div class="ag-frame-wrap"><iframe class="ag-frame" title="問阿光" loading="lazy" allow="clipboard-write"></iframe></div>' +
+      '<div class="ag-panel" role="dialog" aria-label="問阿光">' +
+        '<div class="ag-head">' +
+          '<div class="ag-logo">禾</div>' +
+          '<div class="ag-title"><b>真禾佳手作工坊・問小禾</b><small>68 類知識庫・AI 助理・LINE 真人</small></div>' +
+          '<a class="ag-site" href="' + CFG.site + '" target="_blank" rel="noopener">專頁 ↗</a>' +
+          '<button class="ag-close" type="button" aria-label="關閉">✕</button>' +
+        '</div>' +
+        '<div class="ag-body"></div>' +
+        '<div class="ag-chips"></div>' +
+        '<div class="ag-input">' +
+          '<input type="text" placeholder="例如：500 元打樣含什麼？" aria-label="輸入問題">' +
+          '<button type="button">送出</button>' +
+        '</div>' +
       '</div>';
     document.body.appendChild(root);
-    if (CFG.fab === false) root.querySelector('.ag-fab').style.display = 'none';
 
     el = {
       fab: root.querySelector('.ag-fab'),
       panel: root.querySelector('.ag-panel'),
-      frame: root.querySelector('.ag-frame'),
-      close: root.querySelector('.ag-close')
+      body: root.querySelector('.ag-body'),
+      chips: root.querySelector('.ag-chips'),
+      close: root.querySelector('.ag-close'),
+      input: root.querySelector('.ag-input input'),
+      send: root.querySelector('.ag-input button')
     };
 
     el.fab.onclick = open;
     el.close.onclick = close;
+    el.send.onclick = function () {
+      var v = el.input.value.trim();
+      if (!v) return;
+      el.input.value = '';
+      ask(v);
+    };
+    el.input.addEventListener('keydown', function (e) { if (e.key === 'Enter') el.send.click(); });
+
+    if (CFG.fab === false) el.fab.style.display = 'none';
   }
 
   function open() {
     el.panel.classList.add('on');
     if (!el.opened) {
       el.opened = true;
-      if (el.frame && !el.frame.src) el.frame.src = CFG.frameUrl;
+      bubble(GREET);
+      setChips(CHIPS);
     }
   }
-  function openCart(){ if (global.Assistant && global.Assistant.open) { close(); global.Assistant.open(); } }
   function close() { el.panel.classList.remove('on'); }
 
-  async function init(opts) {
+  function init(opts) {
     if (opts) Object.assign(CFG, opts);
     build();
-    try {
-      var r = await fetch(CFG.productsUrl, { cache: 'no-store' });
-      var d = await r.json();
-      products = Array.isArray(d) ? d : (d.products || []);
-    } catch (e) { products = []; }
   }
 
-  global.Agang = { init: init, open: open, close: close, ask: handle };
+  global.Agang = { init: init, open: open, close: close, ask: ask };
 })(window);

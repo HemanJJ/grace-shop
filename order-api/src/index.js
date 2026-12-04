@@ -393,6 +393,34 @@ async function checkin(req, env, cors) {
   return json({ ok: true, day: t.ymdDash, today, total, counted, storyId }, cors);
 }
 
+/** 問小禾：代理真禾佳的知識庫（避免跨網域被擋） */
+async function xiaoheAsk(req, env, cors) {
+  const body = await req.json().catch(() => { throw new HttpError(400, 'bad_json'); });
+  const q = String(body.q || '').trim().slice(0, 300);
+  if (!q) throw new HttpError(400, 'empty_q', '請先輸入問題');
+
+  const base = 'https://zhenhejia.dearfly.com.tw';
+  try {
+    const tr = await fetch(base + '/kb/token');
+    const tj = await tr.json();
+    if (!tj || !tj.t) throw new Error('沒有 token');
+    const ar = await fetch(base + '/kb/ask', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ t: tj.t, q }),
+    });
+    const aj = await ar.json();
+    return json({
+      ok: true,
+      hit: !!aj.hit,
+      cat: aj.cat || null,
+      reply: aj.reply || '這題我沒把握。建議點右上「專頁」或直接問真人。',
+    }, cors);
+  } catch (e) {
+    return json({ ok: false, error: 'kb_unavailable', message: '問小禾目前連不上，請稍後再試或點右上「專頁」。' }, cors, 502);
+  }
+}
+
 export default {
   async fetch(req, env) {
     const url = new URL(req.url);
@@ -407,6 +435,7 @@ export default {
       if (url.pathname === '/api/admin/status' && req.method === 'POST') return await setOrderStatus(req, env, url, cors);
       if (url.pathname === '/api/track' && req.method === 'GET') return await trackOrder(req, env, url, cors);
       if (url.pathname === '/api/checkin') return await checkin(req, env, cors);
+      if (url.pathname === '/api/xiaohe' && req.method === 'POST') return await xiaoheAsk(req, env, cors);
       if (url.pathname === '/api/upload' && req.method === 'POST') return await uploadImage(req, env, url.origin, cors);
       if (url.pathname.startsWith('/api/img/') && req.method === 'GET') {
         return await serveImage(url.pathname.slice('/api/img/'.length), env);
