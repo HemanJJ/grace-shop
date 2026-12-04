@@ -368,6 +368,31 @@ async function trackOrder(req, env, url, cors) {
   }, cors);
 }
 
+/** 今日打卡：只計數，不留文字；同一台裝置同一天只算一次 */
+async function checkin(req, env, cors) {
+  const t = taipeiParts();
+  let today = 0, total = 0, storyId = null, counted = false;
+
+  if (req.method === 'POST') {
+    const body = await req.json().catch(() => ({}));
+    const device = String(body.device || '').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 40);
+    if (!/^[a-z0-9]{8,40}$/.test(device)) throw new HttpError(400, 'bad_device', '裝置代號不正確');
+    storyId = String(body.storyId || '').slice(0, 40) || null;
+    const id = `${t.ymdDash}:${device}`;
+    const r = await env.DB.prepare(
+      'INSERT OR IGNORE INTO checkins (id, day, created_at, story_id) VALUES (?,?,?,?)'
+    ).bind(id, t.ymdDash, t.iso, storyId).run();
+    counted = !!(r.meta && r.meta.changes);
+  }
+
+  const a = await env.DB.prepare('SELECT count(*) AS n FROM checkins WHERE day = ?').bind(t.ymdDash).first();
+  const b = await env.DB.prepare('SELECT count(*) AS n FROM checkins').first();
+  today = (a && a.n) || 0;
+  total = (b && b.n) || 0;
+
+  return json({ ok: true, day: t.ymdDash, today, total, counted, storyId }, cors);
+}
+
 export default {
   async fetch(req, env) {
     const url = new URL(req.url);
@@ -381,6 +406,7 @@ export default {
       if (url.pathname === '/api/admin/sync' && req.method === 'POST') return await syncCatalog(req, env, url, cors);
       if (url.pathname === '/api/admin/status' && req.method === 'POST') return await setOrderStatus(req, env, url, cors);
       if (url.pathname === '/api/track' && req.method === 'GET') return await trackOrder(req, env, url, cors);
+      if (url.pathname === '/api/checkin') return await checkin(req, env, cors);
       if (url.pathname === '/api/upload' && req.method === 'POST') return await uploadImage(req, env, url.origin, cors);
       if (url.pathname.startsWith('/api/img/') && req.method === 'GET') {
         return await serveImage(url.pathname.slice('/api/img/'.length), env);

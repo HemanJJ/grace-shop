@@ -13,8 +13,8 @@
 <meta property="og:site_name" content="光碼電台・歲月恩典館">
 <meta property="og:title" content="光碼電台｜十個頻道，聽長輩的故事">
 <meta property="og:description" content="每個早上六點半，一杯熱咖啡，一段聖經的話。故事聽完，好物就在旁邊。">
-<meta property="og:image" content="https://grace-shop-radio.netlify.app/images/og/1.png">
-<meta property="og:url" content="https://grace-shop-radio.netlify.app/">
+<meta property="og:image" content="https://grace-coffee.pages.dev/images/og/1.png">
+<meta property="og:url" content="https://grace-coffee.pages.dev/">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -70,6 +70,14 @@ body{
   display:inline-flex; align-items:center; justify-content:center; gap:4px;
 }
 .aabtn:active{background:rgba(201,162,39,.32)}
+.checkinbar{display:flex;align-items:center;gap:10px;margin:8px 2px 2px}
+.checkinbar button{
+  border:1.5px solid rgba(232,206,122,.75); background:rgba(201,162,39,.16); color:#f3dcaa;
+  font:inherit; font-size:.86rem; font-weight:700; padding:8px 16px; border-radius:999px; cursor:pointer;
+}
+.checkinbar button:active{background:rgba(201,162,39,.34)}
+.checkinbar button.done{opacity:.72}
+.checkinbar span{font-size:.8rem;color:#d8c4a0}
 .todaybtn{
   flex:0 0 auto; width:52px; height:52px; padding:0; border-radius:50%; cursor:pointer; position:relative;
   border:1.5px solid rgba(232,206,122,.8); background:none; overflow:visible;
@@ -453,6 +461,10 @@ body::before{
     </div>
     <div class="minidial" id="minidial"></div>
     <div class="chips" id="chips"></div>
+    <div class="checkinbar">
+      <button id="checkinBtn" type="button">👣 今天來打卡</button>
+      <span id="checkinStat">今天 0 位</span>
+    </div>
   </header>
 
 
@@ -524,6 +536,7 @@ async function boot(){
   buildDial(); buildChips(); render();
   setupPlayer();
   loadToday();
+  loadCheckin();
   if(location.hash) handleHash();
 }
 
@@ -746,6 +759,44 @@ function setupPlayer(){
 }
 const fmt = t => { if(!isFinite(t)||isNaN(t)) return '00:00'; const m=Math.floor(t/60), s=Math.floor(t%60); return String(m).padStart(2,'0')+':'+String(s).padStart(2,'0'); };
 
+const API_BASE = 'https://grace-order-api.difly.workers.dev';
+
+function deviceId(){
+  let d = localStorage.getItem('grace_device');
+  if(!d){ d = Math.random().toString(36).slice(2) + Date.now().toString(36); localStorage.setItem('grace_device', d); }
+  return d.replace(/[^a-z0-9]/gi,'').slice(0,40);
+}
+
+async function loadCheckin(){
+  const btn = $('#checkinBtn'), st = $('#checkinStat');
+  if(!btn) return;
+  try{
+    const r = await fetch(API_BASE + '/api/checkin', {cache:'no-store'});
+    const d = await r.json();
+    st.textContent = `今天 ${d.today} 位・累計 ${d.total} 位`;
+    if(localStorage.getItem('grace_checkin_day') === d.day){
+      btn.textContent = '✅ 今天打過了';
+      btn.classList.add('done');
+    }
+  }catch(e){ st.textContent = ''; }
+
+  btn.onclick = async ()=>{
+    btn.disabled = true;
+    try{
+      const r = await fetch(API_BASE + '/api/checkin', {
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({ device: deviceId(), storyId: TODAY || null })
+      });
+      const d = await r.json();
+      localStorage.setItem('grace_checkin_day', d.day);
+      st.textContent = `今天 ${d.today} 位・累計 ${d.total} 位`;
+      btn.textContent = d.counted ? `✅ 你是今天第 ${d.today} 位` : '✅ 今天打過了';
+      btn.classList.add('done');
+    }catch(e){ btn.textContent = '👣 今天來打卡'; }
+    btn.disabled = false;
+  };
+}
+
 let TODAY = null;
 
 async function loadToday(){
@@ -759,7 +810,8 @@ async function loadToday(){
     if(!s || t.date !== today){ btn.classList.add('off'); TODAY = null; return; }
     TODAY = s.id;
     btn.classList.remove('off');
-    btn.onclick = ()=>{ playStory(TODAY); btn.classList.add('playing'); };
+    btn.classList.add('playing');            // 進頁面就轉，不必點
+    btn.onclick = ()=>{ playStory(TODAY); };
   }catch(e){ btn.classList.add('off'); TODAY = null; }
 }
 

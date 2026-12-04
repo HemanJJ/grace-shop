@@ -70,3 +70,12 @@ CREATE TABLE IF NOT EXISTS uploads (
   created_at TEXT NOT NULL,
   data       BLOB NOT NULL
 );
+
+-- ⑥ 今日打卡（只記次數，不留文字）
+CREATE TABLE IF NOT EXISTS checkins (
+  id         TEXT PRIMARY KEY,   -- 2026-12-04:devicehash
+  day        TEXT NOT NULL,      -- 2026-12-04
+  created_at TEXT NOT NULL,
+  story_id   TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_checkins_day ON checkins (day);
