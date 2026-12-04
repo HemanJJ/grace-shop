@@ -70,6 +70,17 @@ body{
   display:inline-flex; align-items:center; justify-content:center; gap:4px;
 }
 .aabtn:active{background:rgba(201,162,39,.32)}
+.todaybtn{
+  flex:0 0 auto; width:52px; height:52px; padding:0; border-radius:50%; cursor:pointer; position:relative;
+  border:1.5px solid rgba(232,206,122,.8); background:none; overflow:visible;
+  box-shadow:0 0 0 3px rgba(201,162,39,.14);
+}
+.todaybtn img{width:100%;height:100%;border-radius:50%;display:block;animation:vinylspin 7s linear infinite;animation-play-state:paused}
+.todaybtn.playing img{animation-play-state:running}
+.todaybtn .tbadge{position:absolute;top:-3px;right:-3px;width:13px;height:13px;border-radius:50%;background:#e0603f;border:2px solid #4a3220}
+.todaybtn.off{filter:grayscale(1) brightness(.7);box-shadow:none}
+.todaybtn.off .tbadge{display:none}
+@keyframes vinylspin{to{transform:rotate(360deg)}}
 .szhint{
   position:absolute; right:0; top:calc(100% + 8px); z-index:60;
   background:#e8ce7a; color:#2a1710; font-size:.8rem; font-weight:700;
@@ -434,6 +445,10 @@ body::before{
     </div>
     <div class="tickrow">
       <div class="ticker" id="ticker">滑一下，十個頻道，二百個故事</div>
+      <button class="todaybtn" id="todayBtn" title="今日故事" aria-label="今日故事">
+        <img src="./images/today-vinyl-disc.png" alt="">
+        <span class="tbadge" id="todayBadge"></span>
+      </button>
       <button class="aabtn" id="aabtn">字體</button>
     </div>
     <div class="minidial" id="minidial"></div>
@@ -508,6 +523,7 @@ async function boot(){
   }
   buildDial(); buildChips(); render();
   setupPlayer();
+  loadToday();
   if(location.hash) handleHash();
 }
 
@@ -518,7 +534,7 @@ function collectThemes(){
   STORIES.forEach(s=>{
     if(!THEMES.find(t=>t.key===s.categoryKey)) THEMES.push({key:s.categoryKey, name:s.categoryName, n:0});
   });
-  THEMES.forEach(t=> t.n = STORIES.filter(s=>s.categoryKey===t.key).length);
+  THEMES.forEach(t=> t.n = VISIBLE().filter(s=>s.categoryKey===t.key).length);
 }
 function buildDial(){
   collectThemes();
@@ -578,9 +594,9 @@ function buildChips(){
   const themes = THEMES.length ? THEMES : [];
   if(!themes.length) collectThemes();
   const list = [
-    {k:'all', label:'全部', n:STORIES.length},
-    {k:'goods', label:'🛍️ 附好物', n:STORIES.filter(s=>s.productIds && s.productIds.length).length},
-    {k:'pure', label:'💌 純故事', n:STORIES.filter(s=>!(s.productIds||[]).length).length},
+    {k:'all', label:'全部', n:VISIBLE().length},
+    {k:'goods', label:'🛍️ 附好物', n:VISIBLE().filter(s=>s.productIds && s.productIds.length).length},
+    {k:'pure', label:'💌 純故事', n:VISIBLE().filter(s=>!(s.productIds||[]).length).length},
     ...(THEMES).map(t=>({k:'t:'+t.key, label:t.name, n:t.n}))
   ];
   $('#chips').innerHTML = list.map(c=>{
@@ -601,8 +617,11 @@ function buildChips(){
   });
 }
 
+function VISIBLE(){ return STORIES.filter(s => s.status !== 'demo'); }
+
 function feedData(){
   return STORIES.filter(s=>{
+    if(s.status === 'demo') return false;
     if(curTheme!=='all' && s.categoryKey!==curTheme) return false;
     const has = (s.productIds||[]).length > 0;
     if(curType==='goods' && !has) return false;
@@ -726,6 +745,23 @@ function setupPlayer(){
   });
 }
 const fmt = t => { if(!isFinite(t)||isNaN(t)) return '00:00'; const m=Math.floor(t/60), s=Math.floor(t%60); return String(m).padStart(2,'0')+':'+String(s).padStart(2,'0'); };
+
+let TODAY = null;
+
+async function loadToday(){
+  const btn = $('#todayBtn');
+  if(!btn) return;
+  try{
+    const r = await fetch('./today.json', {cache:'no-store'});
+    const t = await r.json();
+    const today = new Date(Date.now() + 8*3600*1000).toISOString().slice(0,10);
+    const s = STORIES.find(x => x.id === t.storyId);
+    if(!s || t.date !== today){ btn.classList.add('off'); TODAY = null; return; }
+    TODAY = s.id;
+    btn.classList.remove('off');
+    btn.onclick = ()=>{ playStory(TODAY); btn.classList.add('playing'); };
+  }catch(e){ btn.classList.add('off'); TODAY = null; }
+}
 
 function playStory(id, preview15){
   const s = STORIES.find(x=>x.id===id); if(!s) return;
