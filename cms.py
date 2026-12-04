@@ -30,6 +30,7 @@ import urllib.request
 BASE = Path(__file__).resolve().parent
 STORIES = BASE / "stories.json"
 PRODUCTS = BASE / "products.json"
+TODAY = BASE / "today.json"
 IMAGES = BASE / "images"
 MP3 = BASE / "mp3"
 DIST = BASE / "dist"
@@ -98,7 +99,7 @@ def sync_d1() -> dict:
 def sync_dist() -> None:
     """把資料與媒體同步到 dist/，讓發布帶上去。"""
     DIST.mkdir(exist_ok=True)
-    for f in (STORIES, PRODUCTS):
+    for f in (STORIES, PRODUCTS, TODAY):
         if f.exists():
             shutil.copy2(f, DIST / f.name)
     for src, dst in ((MP3, DIST / "mp3"), (IMAGES, DIST / "images")):
@@ -236,6 +237,7 @@ class Handler(SimpleHTTPRequestHandler):
             self._json({
                 "stories": read_json(STORIES, []),
                 "products": read_json(PRODUCTS, []),
+                "today": read_json(TODAY, {}),
                 "site": SITE,
             })
             return
@@ -348,6 +350,21 @@ class Handler(SimpleHTTPRequestHandler):
             target.write_bytes(raw)
             rel = target.relative_to(BASE).as_posix()
             self._json({"ok": True, "path": "./" + rel, "bytes": len(raw)})
+            return
+
+        if p == "/api/today":
+            sid = (body.get("storyId") or "").strip()
+            date = (body.get("date") or "").strip()
+            if not sid:
+                self._json({"ok": False, "error": "要先選一則故事"}, 400); return
+            if not re.match(r"^\d{4}-\d{2}-\d{2}$", date):
+                self._json({"ok": False, "error": "日期要是 YYYY-MM-DD"}, 400); return
+            write_json(TODAY, {
+                "_note": "今日故事：換一則就改 storyId；date 要是今天，過期 icon 會變灰。",
+                "date": date,
+                "storyId": sid,
+            })
+            self._json({"ok": True, "storyId": sid, "date": date})
             return
 
         if p == "/api/sync-d1":

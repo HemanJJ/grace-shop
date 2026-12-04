@@ -168,8 +168,22 @@ function fieldHtml([key,label,type], val){
 function renderPane(){
   const pane = $("#pane");
   if (TAB === "publish"){
+    const todays = (DATA.stories || []).filter(s => s.id);
+    const t = DATA.today || {};
     pane.innerHTML = `
-      <h2 style="font-size:1rem;margin:0 0 6px">發布到網站</h2>
+      <h2 style="font-size:1rem;margin:0 0 6px">今日故事</h2>
+      <div class="hint">選一則、日期填今天，按儲存；再按下面的「發布上線」才會生效。</div>
+      <div class="bar">
+        <select id="todaySel" style="flex:1;padding:8px;border-radius:8px;border:1px solid #d8c39a;font:inherit">
+          ${todays.map(s => `<option value="${s.id}"${t.storyId===s.id?' selected':''}>${s.status==='demo'?'🧪 ':'📖 '}${s.title || s.id}</option>`).join('')}
+        </select>
+        <input id="todayDate" type="date" value="${t.date || new Date(Date.now()+8*3600*1000).toISOString().slice(0,10)}"
+               style="padding:8px;border-radius:8px;border:1px solid #d8c39a;font:inherit">
+        <button id="todaySave">儲存</button>
+      </div>
+      <div id="todayMsg" class="hint"></div>
+
+      <h2 style="font-size:1rem;margin:18px 0 6px">發布到網站</h2>
       <div class="hint">會做的事：把故事／商品／圖片／音檔同步到 dist，然後推上 Cloudflare。<br>
       大約 30–60 秒。發布前建議先按「看一下網站」確認內容。</div>
       <div class="bar">
@@ -178,6 +192,20 @@ function renderPane(){
         <button class="ghost" onclick="window.open('${DATA.site}','_blank')">🌐 看一下網站</button>
       </div>
       <div id="log">還沒發布過。</div>`;
+    $("#todaySave").onclick = async () => {
+      const storyId = $("#todaySel").value;
+      const date = $("#todayDate").value;
+      $("#todayMsg").textContent = "儲存中…";
+      try {
+        const r = await fetch("/api/today", { method:"POST", headers:{"Content-Type":"application/json"},
+          body: JSON.stringify({ storyId, date }) });
+        const d = await r.json();
+        $("#todayMsg").textContent = d.ok
+          ? `✅ 今日故事已設為「${($("#todaySel").selectedOptions[0]||{}).text || storyId}」 ${date}。記得按下面的「發布上線」。`
+          : "❌ " + (d.error || "儲存失敗");
+      } catch (e) { $("#todayMsg").textContent = "❌ " + e.message; }
+    };
+
     $("#syncd1").onclick = async () => {
       $("#syncd1").disabled = true;
       $("#log").textContent = "同步中…";
