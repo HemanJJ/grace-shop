@@ -185,6 +185,22 @@ body{
   max-width:560px; margin:0 auto;
 }
 .tabbar .tab{flex:1; background:none; border:0; color:#9a7a55; font-size:.74rem; padding:8px 0 6px; cursor:pointer; font-family:var(--sans); letter-spacing:.06em; min-height:56px}
+/* 中間大圓：阿光 */
+.tabbar .tab.mid{
+  flex:0 0 96px; position:relative; overflow:visible; padding:0;
+  display:flex; flex-direction:column; align-items:center; justify-content:flex-end;
+}
+.tabbar .mid .midcup{
+  position:absolute; bottom:26px; width:70px; height:70px; border-radius:50%;
+  border:2.5px solid #e7c982; background:radial-gradient(circle at 35% 30%,#f6dfa6,#c9a86a);
+  display:flex; align-items:center; justify-content:center; font-size:30px;
+  box-shadow:0 0 0 5px rgba(231,201,130,.16), 0 8px 20px rgba(0,0,0,.45);
+}
+.tabbar .mid .midtxt{position:relative; z-index:2; font-size:.72rem; color:#e7c982; font-weight:800; letter-spacing:.08em; padding-bottom:8px}
+.tabbar .mid:active .midcup{transform:scale(.96)}
+/* 舊的兩顆浮動鈕收掉，避免重疊 */
+.fab-line{display:none !important}
+.as-fab{display:none !important}
 .tabbar .tab .ico{display:block; font-size:1.34rem; line-height:1.3; filter:grayscale(.4); opacity:.7}
 .tabbar .tab.on{color:var(--gold-2); font-weight:700}
 .tabbar .tab.on .ico{filter:none; opacity:1}
@@ -479,8 +495,10 @@ body::before{
   </div>
 
   <nav class="tabbar">
-    <button class="tab on" data-tab="feed"><span class="ico">📻</span>聽故事</button>
     <button class="tab" data-tab="shop"><span class="ico">🛍️</span>逛好物</button>
+    <button class="tab mid" id="agangMid" type="button" aria-label="阿光">
+      <span class="midcup">☕</span><span class="midtxt">阿光</span>
+    </button>
     <button class="tab" data-tab="about"><span class="ico">🙏</span>關於</button>
   </nav>
 
@@ -1078,6 +1096,9 @@ boot();
 </script>
 <link rel="stylesheet" href="./agang.css">
 <script src="./agang.js"></script>
-<script>Agang.init({ productsUrl: './products.json' });</script>
+<script>
+Agang.init({ productsUrl: './products.json', fab: false });
+document.getElementById('agangMid').addEventListener('click', function(){ Agang.open(); });
+</script>
 </body>
 </html>

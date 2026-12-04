@@ -6,6 +6,7 @@
   'use strict';
 
   var CFG = {
+    fab: true,
     productsUrl: './products.json',
     lineUrl: 'https://line.me/ti/p/6JEefKVPSw',
     apiBase: 'https://grace-order-api.difly.workers.dev',
@@ -74,6 +75,7 @@
       chips(['加 LINE 好友', '我要團購']);
       return;
     }
+    if (/購物車|清單/.test(t)) { openCart(); return; }
     if (/加.*line|好友/.test(t)) {
       say('點下面這顆就加我 LINE 👇');
       var b = document.createElement('button');
@@ -109,6 +111,7 @@
         '<div class="ag-input"><input type="text" placeholder="想找什麼？例如：送長輩"><button type="button">➤</button></div>' +
       '</div>';
     document.body.appendChild(root);
+    if (CFG.fab === false) root.querySelector('.ag-fab').style.display = 'none';
 
     el = {
       fab: root.querySelector('.ag-fab'),
@@ -137,9 +140,10 @@
     if (!el.opened) {
       el.opened = true;
       say('我是阿光，這個電台的店員。\n想找咖啡、送長輩，或問團購，直接跟我說。');
-      chips(['今天想喝咖啡', '送長輩', '我要團購', '怎麼買']);
+      chips(['今天想喝咖啡', '送長輩', '我要團購', '怎麼買', '購物車']);
     }
   }
+  function openCart(){ if (global.Assistant && global.Assistant.open) { close(); global.Assistant.open(); } }
   function close() { el.panel.classList.remove('on'); }
 
   async function init(opts) {
