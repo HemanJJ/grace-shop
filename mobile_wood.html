@@ -823,9 +823,9 @@ async function loadToday(){
   try{
     const r = await fetch('./today.json', {cache:'no-store'});
     const t = await r.json();
-    const today = new Date(Date.now() + 8*3600*1000).toISOString().slice(0,10);
+    // 不看日期：只要 today.json 有指定故事，就一直轉、一直可播
     const s = STORIES.find(x => x.id === t.storyId);
-    if(!s || t.date !== today){ btn.classList.add('off'); TODAY = null; return; }
+    if(!s){ btn.classList.add('off'); TODAY = null; return; }
     TODAY = s.id;
     btn.classList.remove('off');
     btn.classList.add('playing');            // 進頁面就轉，不必點
