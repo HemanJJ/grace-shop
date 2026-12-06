@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>今日唱片 icon・打樣</title>
+<style>
+  :root{ --wood1:#6b4b2f; --wood2:#4a3220; --wood3:#3a2718; --gold:#e7c982; --gold2:#c9a86a; --cream:#f3e6cc; --ink:#3a2a1c; }
+  *{box-sizing:border-box}
+  body{margin:0;padding:22px 14px 60px;font:16px/1.6 -apple-system,"PingFang TC","Noto Sans TC",sans-serif;background:#20262e;color:#e8e6e1}
+  main{max-width:430px;margin:0 auto}
+  h1{font-size:17px;margin:0 0 4px;color:#fff}
+  .lead{font-size:13px;color:#9aa3ad;margin-bottom:12px}
+  .switch{display:flex;gap:8px;margin-bottom:12px}
+  .switch button{flex:1;font:inherit;font-size:13px;padding:8px;border-radius:10px;border:1px solid #3d4652;background:#2b333d;color:#cfd6de;cursor:pointer}
+  .switch button.on{background:#e7c982;color:#2b2118;border-color:#e7c982;font-weight:700}
+
+  .phone{border-radius:18px;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.45)}
+  .wood{background:repeating-linear-gradient(92deg,rgba(0,0,0,.10) 0 3px,rgba(255,255,255,.03) 3px 26px),linear-gradient(160deg,var(--wood1),var(--wood2) 60%,var(--wood3));padding:14px 12px 12px}
+
+  .top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+  .brand{display:flex;align-items:center;gap:8px;color:var(--cream)}
+  .brand .mk{width:34px;height:34px;border:1.5px solid var(--gold2);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:10px;color:var(--gold)}
+  .brand .on{font-size:11px;letter-spacing:.18em;color:var(--gold)}
+  .brand .nm{font-size:21px;font-weight:800;letter-spacing:.06em;line-height:1.1;margin-top:2px}
+  .badge{border:1px solid var(--gold2);border-radius:6px;padding:4px 10px;font-size:13px;color:var(--gold);background:rgba(0,0,0,.18)}
+
+  .tools{display:flex;align-items:center;gap:12px}
+  .fontbtn{width:70px;height:70px;border-radius:50%;border:2px solid var(--gold2);background:radial-gradient(circle at 35% 30%,#f0d79a,#c9a86a);color:#3a2718;font-weight:800;font-size:19px;display:flex;align-items:center;justify-content:center}
+
+  /* ★ 唱片 icon */
+  .today{position:relative;width:66px;height:66px;border-radius:50%;flex:0 0 auto;
+         box-shadow:0 0 0 2px var(--gold),0 0 0 5px rgba(231,201,130,.15),0 6px 16px rgba(0,0,0,.45)}
+  .today img{width:100%;height:100%;border-radius:50%;display:block;animation:spin 6s linear infinite;animation-play-state:paused}
+  .today.playing img{animation-play-state:running}
+  .today .label{position:absolute;inset:30%;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff6dd,#eed9ac);
+                display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:900;color:#7a4a1e;letter-spacing:.04em}
+  .today .dot{position:absolute;top:-2px;right:-2px;width:12px;height:12px;border-radius:50%;background:#e0603f;border:2px solid #4a3220}
+  .today.off{filter:grayscale(1) brightness(.72);box-shadow:0 0 0 2px #7a6a55}
+  .today.off .dot{display:none}
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  .tag{margin:16px 2px 12px;font-size:15px;color:#f0dfc0;opacity:.92}
+  .dial{background:linear-gradient(180deg,#f7e9c9,#e8d3a8);border-radius:12px;border:2px solid #caa563;padding:10px 12px 8px;display:flex;justify-content:space-between;color:#6a4a2a}
+  .dial div{font-size:17px;font-weight:700;text-align:center;flex:1}
+  .dial div i{display:block;width:1px;height:12px;background:#a8875a;margin:5px auto 0}
+
+  .chips{display:flex;gap:8px;margin:12px 0;overflow-x:auto;padding-bottom:2px}
+  .chip{flex:0 0 auto;padding:8px 16px;border-radius:999px;font-size:14px;font-weight:700;background:linear-gradient(180deg,#fdf6e6,#ecd9b4);color:#6a4a2a;border:1px solid #caa563}
+  .chip.on{background:linear-gradient(180deg,#c9523f,#a93a2b);color:#fff8ea;border-color:#8d2f22}
+
+  .card{display:flex;gap:12px;background:linear-gradient(180deg,#fdf8ec,#f6ecd6);border:1px solid #d8c39a;border-radius:10px;padding:12px;margin-bottom:12px;color:var(--ink)}
+  .thumb{width:88px;height:88px;border-radius:6px;flex:0 0 auto;display:flex;align-items:center;justify-content:center;font-size:28px;background:linear-gradient(140deg,#cbb79a,#8d7657)}
+  .c-no{font-size:12px;color:#8a6a3e;font-weight:700}
+  .c-t{font-size:15.5px;font-weight:800;line-height:1.45;margin:3px 0 4px}
+  .c-d{font-size:13px;color:#6f5c45;line-height:1.6}
+  .playbtn{display:inline-flex;align-items:center;gap:6px;background:linear-gradient(180deg,#fff6dd,#efd9a9);border:1px solid #c9a86a;border-radius:999px;padding:6px 14px;font-size:13px;font-weight:800;color:#6a4a2a;cursor:pointer}
+
+  .tabs{display:flex;background:linear-gradient(180deg,#3a2718,#2b1d12);color:#dcc9a4;font-size:12px}
+  .tabs div{flex:1;text-align:center;padding:9px 0 11px;border-top:1px solid #55381f}
+  .tabs div.on{color:#f0d79a;font-weight:800}
+
+  .big{display:flex;align-items:center;gap:16px;background:#2b333d;border:1px solid #3d4652;border-radius:14px;padding:14px;margin:16px 0}
+  .big .today{width:110px;height:110px}
+  .big .today .label{font-size:19px}
+  .note{margin-top:14px;font-size:13px;color:#9aa3ad;line-height:1.7}
+</style>
+</head>
+<body>
+<main>
+  <h1>今日唱片 icon（你的 GIF 做的）</h1>
+  <p class="lead">我從你那支 GIF 取一張，裁成圓形靜圖。中間的字是你圖上的，我沒有加任何字。</p>
+
+  <div class="switch">
+    <button id="b-play" class="on">播放中（轉）</button>
+    <button id="b-pause">暫停（不轉）</button>
+    <button id="b-off">今天沒有</button>
+  </div>
+
+  <div class="phone">
+    <div class="wood">
+      <div class="top">
+        <div class="brand"><div class="mk">NO.1</div><div><div class="on">ON AIR</div><div class="nm">光碼電台</div></div></div>
+        <div class="badge">未播</div>
+      </div>
+
+      <div class="tag">滑一下，十個頻道，二百個故事</div>
+
+      <div style="display:flex;justify-content:flex-end;align-items:center;gap:12px;margin-top:-6px">
+        <div class="today" id="todayBtn">
+          <img src="../images/today-vinyl-disc.png" alt="">
+          <span class="dot"></span>
+        </div>
+        <div class="fontbtn">字體</div>
+      </div>
+
+      <div class="dial">
+        <div>01<i></i></div><div>02<i></i></div><div>03<i></i></div><div>04<i></i></div><div>05<i></i></div>
+        <div>06<i></i></div><div>07<i></i></div><div>08<i></i></div><div>09<i></i></div><div>10<i></i></div>
+      </div>
+
+      <div class="chips">
+        <div class="chip on">全部 10</div><div class="chip">🎁 附好物 7</div><div class="chip">📖 純故事 3</div><div class="chip">❤️ 01. 愛</div>
+      </div>
+
+      <div class="card">
+        <div class="thumb">☕</div>
+        <div>
+          <div class="c-no">#001 ❤️ 01. 愛 ｜ 夫妻相守</div>
+          <div class="c-t">結婚五十週年的那杯熱芝麻拿鐵</div>
+          <div class="c-d">記憶會隨歲月慢慢變淡，但刻在骨子裡的不會。</div>
+          <div style="margin-top:8px"><span class="playbtn">▶ 15 秒試聽</span></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="thumb" style="background:linear-gradient(140deg,#b9a98f,#6f5b41)">☕</div>
+        <div>
+          <div class="c-no">#002 🤝 02. 饒恕 ｜ 父子和解</div>
+          <div class="c-t">冷戰十年的父子，因為一盒錄音咖啡紅了眼眶</div>
+          <div class="c-d">說不出口的那句「對不起」，透過 60 秒語音 QR Code。</div>
+          <div style="margin-top:8px"><span class="playbtn">▶ 15 秒試聽</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tabs"><div class="on">📻 聽故事</div><div>🛍️ 逛好物</div><div>🙏 關於</div></div>
+  </div>
+
+  <p class="note"><b>放大看（110px）</b>——這個尺寸是你看細節用的，實際在頁面上是 66px。</p>
+  <div class="big">
+    <div class="today playing" id="bigVinyl">
+      <img src="../images/today-vinyl-disc.png" alt="">
+      <span class="dot"></span>
+    </div>
+    <div>
+      <div style="font-weight:800;color:#fff">今日經典</div>
+      <div style="font-size:13px;color:#9aa3ad">12/04 週四 · 2026-004 · 5 分 40 秒</div>
+    </div>
+  </div>
+
+  <p class="note">
+    <b>做法：</b>GIF 只取一格 → 裁圓 → 240px PNG（55KB）。播放時用 CSS 轉，暫停就停；換集不用重做圖。<br>
+    <b>字是你圖上的</b>（今日經典），我沒有另外疊字。要轉不轉都可以切，轉起來字會糊是正常的。<br>
+    <b>今天沒有集：</b>整顆變灰、紅點消失。
+  </p>
+</main>
+
+<script>
+const bPlay=document.getElementById('b-play'), bPause=document.getElementById('b-pause'), bOff=document.getElementById('b-off');
+const btn=document.getElementById('todayBtn'), big=document.getElementById('bigVinyl');
+function set(on,playing){
+  [bPlay,bPause,bOff].forEach(b=>b.classList.remove('on'));
+  (on==='play'?bPlay:on==='pause'?bPause:bOff).classList.add('on');
+  btn.classList.toggle('off', on==='off');
+  btn.classList.toggle('playing', playing);
+  big.classList.toggle('playing', playing);
+  big.style.filter = on==='off' ? 'grayscale(1) brightness(.72)' : '';
+}
+bPlay.onclick=()=>set('play',true);
+bPause.onclick=()=>set('play',true);
+bOff.onclick=()=>set('off',false);
+set('play',true);
+</script>
+</body>
+</html>

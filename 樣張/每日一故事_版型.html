@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>每日一故事・版型打樣</title>
+<style>
+  :root {
+    --wood1:#3a2a1c; --wood2:#241a12; --gold:#d9b26a; --cream:#f3e9d6; --ink:#2b2118;
+    --c-love:#b5544f;      /* 愛 */
+    --c-forgive:#7a6aa8;   /* 饒恕 */
+    --c-wait:#4f7a8a;      /* 等候 */
+    --c-hope:#c08a3e;      /* 盼望 */
+    --c-peace:#4f8a6a;     /* 平安 */
+    --c-grace:#8a6a3e;     /* 恩典 */
+    --c-with:#a05f6a;      /* 陪伴 */
+    --c-thanks:#9a7b3a;    /* 感恩 */
+    --c-restart:#5f7aa0;   /* 重新開始 */
+    --c-home:#8a5a2b;      /* 回家 */
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; padding:26px 16px 70px; font:16px/1.7 -apple-system,"PingFang TC","Noto Sans TC",sans-serif; background:#f6f1e9; color:var(--ink); }
+  main { max-width:760px; margin:0 auto; }
+  h1 { font-size:24px; margin:0 0 4px; }
+  h2 { font-size:18px; margin:34px 0 10px; padding-top:14px; border-top:1px solid #e6ddd2; }
+  .lead { color:#8a7c6d; font-size:14px; margin-bottom:18px; }
+  .phone { width:390px; max-width:100%; margin:0 auto; }
+
+  /* ===== 版型本體：固定底紋，只換字 ===== */
+  .hero {
+    position:relative; overflow:hidden; border-radius:18px;
+    background:
+      radial-gradient(120% 90% at 15% 0%, rgba(217,178,106,.22), transparent 60%),
+      repeating-linear-gradient(90deg, rgba(255,255,255,.035) 0 2px, transparent 2px 9px),
+      linear-gradient(160deg, var(--wood1), var(--wood2));
+    color:var(--cream); padding:20px 20px 18px 26px;
+    box-shadow:0 18px 40px rgba(36,26,18,.28);
+  }
+  .hero::before {  /* 分類色條 */
+    content:""; position:absolute; left:0; top:0; bottom:0; width:8px;
+    background:var(--bar, var(--c-love));
+  }
+  .hero .top { display:flex; justify-content:space-between; align-items:center; font-size:12px; letter-spacing:.08em; color:var(--gold); }
+  .hero .onair { display:flex; align-items:center; gap:6px; }
+  .hero .dot { width:7px; height:7px; border-radius:50%; background:#e0603f; box-shadow:0 0 0 4px rgba(224,96,63,.18); }
+  .hero .date { font-size:13px; }
+  .hero h3 { margin:14px 0 6px; font-size:27px; line-height:1.35; letter-spacing:.02em; }
+  .hero .cat { display:inline-block; font-size:12px; padding:2px 10px; border-radius:999px; background:rgba(255,255,255,.12); border:1px solid rgba(217,178,106,.45); color:var(--gold); margin-bottom:2px; }
+  .hero .verse { font-size:13px; color:#d9cbb4; border-left:2px solid rgba(217,178,106,.5); padding-left:10px; margin-top:12px; }
+  .hero .foot { display:flex; justify-content:space-between; align-items:flex-end; margin-top:16px; font-size:12px; color:#c9b898; }
+  .hero .no { font-family:ui-monospace,Menlo,monospace; letter-spacing:.06em; }
+  .hero .play { font-size:13px; border:1px solid rgba(217,178,106,.55); border-radius:999px; padding:6px 14px; color:var(--gold); }
+
+  /* ===== 列表小卡（同一天的其他集） ===== */
+  .mini { display:flex; gap:12px; align-items:center; background:#fffdf9; border:1px solid #e6ddd2; border-radius:14px; padding:10px 14px; margin-top:10px; }
+  .mini .bar { width:6px; align-self:stretch; border-radius:6px; background:var(--bar); }
+  .mini .t { font-weight:700; font-size:15px; }
+  .mini .m { color:#8a7c6d; font-size:12px; }
+
+  table { width:100%; border-collapse:collapse; background:#fffdf9; margin-top:6px; }
+  th,td { border:1px solid #e6ddd2; padding:8px 10px; text-align:left; font-size:14px; vertical-align:top; }
+  th { background:#f1e8db; }
+  code { background:#efe6d8; padding:1px 6px; border-radius:6px; font-size:13px; }
+  .swatch { display:inline-block; width:14px; height:14px; border-radius:4px; vertical-align:-2px; margin-right:6px; }
+  .note { font-size:13px; color:#8a7c6d; }
+</style>
+</head>
+<body>
+<main>
+  <h1>每日一故事・版型打樣</h1>
+  <p class="lead">固定底紋，一天只換「日期、分類色條、標題、經文、集號」。下面三塊都是同一套樣式，換變數而已。</p>
+
+  <h2>① 今日一集（首頁最上面那張）</h2>
+  <div class="phone">
+    <div class="hero" style="--bar:var(--c-love)">
+      <div class="top">
+        <div class="onair"><span class="dot"></span> ON AIR</div>
+        <div class="date">12/04 週四</div>
+      </div>
+      <span class="cat">01. 愛</span>
+      <h3>阿嬤的灶腳，<br>燉了一上午的那鍋湯</h3>
+      <div class="verse">「愛是恆久忍耐，又有恩慈。」— 哥林多前書 13:4</div>
+      <div class="foot">
+        <span class="no">2026-001</span>
+        <span class="play">▶ 聽這一集</span>
+      </div>
+    </div>
+  </div>
+
+  <h2>② 同一天的其他集（清單小卡）</h2>
+  <div class="phone">
+    <div class="mini" style="--bar:var(--c-hope)">
+      <div class="bar"></div>
+      <div>
+        <div class="t">等了三年的那通電話</div>
+        <div class="m">04. 盼望　·　2026-002　·　6 分 12 秒</div>
+      </div>
+    </div>
+    <div class="mini" style="--bar:var(--c-home)">
+      <div class="bar"></div>
+      <div>
+        <div class="t">除夕夜，多擺一副碗筷</div>
+        <div class="m">10. 回家　·　2026-003　·　5 分 40 秒</div>
+      </div>
+    </div>
+  </div>
+
+  <h2>③ 十個分類的顏色（色條就是這個色）</h2>
+  <table>
+    <tr><th>分類</th><th>色碼</th><th>用在哪</th></tr>
+    <tr><td>01 愛</td><td><span class="swatch" style="background:var(--c-love)"></span><code>#b5544f</code></td><td rowspan="10">左側色條、分類徽章、清單小卡</td></tr>
+    <tr><td>02 饒恕</td><td><span class="swatch" style="background:var(--c-forgive)"></span><code>#7a6aa8</code></td></tr>
+    <tr><td>03 等候</td><td><span class="swatch" style="background:var(--c-wait)"></span><code>#4f7a8a</code></td></tr>
+    <tr><td>04 盼望</td><td><span class="swatch" style="background:var(--c-hope)"></span><code>#c08a3e</code></td></tr>
+    <tr><td>05 平安</td><td><span class="swatch" style="background:var(--c-peace)"></span><code>#4f8a6a</code></td></tr>
+    <tr><td>06 恩典</td><td><span class="swatch" style="background:var(--c-grace)"></span><code>#8a6a3e</code></td></tr>
+    <tr><td>07 陪伴</td><td><span class="swatch" style="background:var(--c-with)"></span><code>#a05f6a</code></td></tr>
+    <tr><td>08 感恩</td><td><span class="swatch" style="background:var(--c-thanks)"></span><code>#9a7b3a</code></td></tr>
+    <tr><td>09 重新開始</td><td><span class="swatch" style="background:var(--c-restart)"></span><code>#5f7aa0</code></td></tr>
+    <tr><td>10 回家</td><td><span class="swatch" style="background:var(--c-home)"></span><code>#8a5a2b</code></td></tr>
+  </table>
+
+  <h2>④ 命名規則（360 集照這個走）</h2>
+  <p class="note">檔名＝<code>年份-集號_分類_標題.mp3</code>，集號每年從 001 起算。stories.json 的 <code>id</code> 用同一個「年份-集號」。</p>
+  <table>
+    <tr><th>東西</th><th>長什麼樣</th></tr>
+    <tr><td>音檔</td><td><code>mp3/2026/2026-001_愛_阿嬤的灶腳.mp3</code></td></tr>
+    <tr><td>故事 id</td><td><code>2026-001</code></td></tr>
+    <tr><td>資料檔</td><td><code>stories-2026.json</code>（一年一份，不要全塞一個檔）</td></tr>
+    <tr><td>多分類</td><td><code>"categories": ["愛","回家"]</code>（標籤，不是資料夾）</td></tr>
+    <tr><td>日期</td><td><code>"publishDate": "2026-12-04"</code>（首頁靠這欄挑「今天那一集」）</td></tr>
+  </table>
+  <p class="note">為什麼帶年份：跨年不用重編、統計好算、明年 001 不會撞到今年 001。</p>
+</main>
+</body>
+</html>

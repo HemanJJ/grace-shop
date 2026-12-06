@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>加一顆「今日」icon・打樣</title>
+<style>
+  :root{
+    --wood1:#6b4b2f; --wood2:#4a3220; --wood3:#3a2718;
+    --gold:#e7c982; --gold2:#c9a86a; --cream:#f3e6cc;
+    --red:#b23a2f; --ink:#3a2a1c;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;padding:22px 14px 60px;font:16px/1.6 -apple-system,"PingFang TC","Noto Sans TC",sans-serif;background:#20262e;color:#e8e6e1}
+  main{max-width:430px;margin:0 auto}
+  h1{font-size:17px;margin:0 0 4px;color:#fff}
+  .lead{font-size:13px;color:#9aa3ad;margin-bottom:14px}
+  .switch{display:flex;gap:8px;margin-bottom:12px}
+  .switch button{flex:1;font:inherit;font-size:13px;padding:8px;border-radius:10px;border:1px solid #3d4652;background:#2b333d;color:#cfd6de;cursor:pointer}
+  .switch button.on{background:#e7c982;color:#2b2118;border-color:#e7c982;font-weight:700}
+
+  /* ===== 手機 ===== */
+  .phone{border-radius:18px;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.45)}
+  .wood{
+    background:
+      repeating-linear-gradient(92deg, rgba(0,0,0,.10) 0 3px, rgba(255,255,255,.03) 3px 26px),
+      repeating-linear-gradient(88deg, rgba(0,0,0,.07) 0 2px, transparent 2px 60px),
+      linear-gradient(160deg, var(--wood1), var(--wood2) 60%, var(--wood3));
+    padding:14px 12px 12px;
+  }
+
+  /* 頂部 */
+  .top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+  .brand{display:flex;align-items:center;gap:8px;color:var(--cream)}
+  .brand .mk{width:34px;height:34px;border:1.5px solid var(--gold2);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--gold);letter-spacing:1px}
+  .brand .on{font-size:11px;letter-spacing:.18em;color:var(--gold)}
+  .brand .nm{font-size:21px;font-weight:800;letter-spacing:.06em;line-height:1.1;margin-top:2px}
+  .badge{border:1px solid var(--gold2);border-radius:6px;padding:4px 10px;font-size:13px;color:var(--gold);background:rgba(0,0,0,.18)}
+
+  /* 右側按鈕群：新增的今日 + 原本字體 */
+  .tools{display:flex;align-items:center;gap:10px}
+  .fontbtn{width:70px;height:70px;border-radius:50%;border:2px solid var(--gold2);background:radial-gradient(circle at 35% 30%, #f0d79a, #c9a86a);color:#3a2718;font-weight:800;font-size:19px;display:flex;align-items:center;justify-content:center}
+
+  /* ★ 新增：今日 icon */
+  .today{
+    width:60px;height:60px;border-radius:50%;position:relative;
+    border:2px solid var(--gold);background:radial-gradient(circle at 35% 30%, #fff0c2, #d8ac5a);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+    color:#3a2718;box-shadow:0 0 0 3px rgba(231,201,130,.22), 0 6px 16px rgba(0,0,0,.35);
+  }
+  .today .d{font-size:9px;letter-spacing:.12em;font-weight:800;opacity:.75}
+  .today .t{font-size:17px;font-weight:900;line-height:1}
+  .today .dot{position:absolute;top:-2px;right:-2px;width:12px;height:12px;border-radius:50%;background:#e0603f;border:2px solid #4a3220}
+  .today.off{filter:grayscale(1);opacity:.55;box-shadow:none}
+  .today.off .dot{display:none}
+
+  .tag{margin:16px 2px 12px;font-size:15px;color:#f0dfc0;opacity:.92}
+
+  /* 頻道刻度 */
+  .dial{background:linear-gradient(180deg,#f7e9c9,#e8d3a8);border-radius:12px;border:2px solid #caa563;padding:10px 12px 8px;display:flex;justify-content:space-between;color:#6a4a2a}
+  .dial div{font-size:17px;font-weight:700;text-align:center;flex:1}
+  .dial div i{display:block;width:1px;height:12px;background:#a8875a;margin:5px auto 0}
+
+  /* chips */
+  .chips{display:flex;gap:8px;margin:12px 0;overflow-x:auto;padding-bottom:2px}
+  .chip{flex:0 0 auto;padding:8px 16px;border-radius:999px;font-size:14px;font-weight:700;background:linear-gradient(180deg,#fdf6e6,#ecd9b4);color:#6a4a2a;border:1px solid #caa563}
+  .chip.on{background:linear-gradient(180deg,#c9523f,#a93a2b);color:#fff8ea;border-color:#8d2f22}
+  .chip small{font-weight:800;opacity:.85;margin-left:4px}
+
+  /* 卡片 */
+  .card{display:flex;gap:12px;background:linear-gradient(180deg,#fdf8ec,#f6ecd6);border:1px solid #d8c39a;border-radius:10px;padding:12px;margin-bottom:12px;color:var(--ink)}
+  .thumb{width:92px;height:92px;border-radius:6px;flex:0 0 auto;display:flex;align-items:center;justify-content:center;font-size:30px;background:#e8dcc4}
+  .c-body{min-width:0}
+  .c-no{font-size:12px;color:#8a6a3e;font-weight:700}
+  .c-no .cat{color:#a33a2a}
+  .c-t{font-size:16px;font-weight:800;line-height:1.45;margin:3px 0 4px}
+  .c-d{font-size:13px;color:#6f5c45;line-height:1.6}
+  .c-row{display:flex;align-items:center;justify-content:space-between;margin-top:9px}
+  .play{display:inline-flex;align-items:center;gap:6px;background:linear-gradient(180deg,#fff6dd,#efd9a9);border:1px solid #c9a86a;border-radius:999px;padding:6px 14px;font-size:13px;font-weight:800;color:#6a4a2a}
+  .pill{font-size:12px;color:#9a5a4a;border:1px solid #e0c7a8;border-radius:999px;padding:4px 10px;background:#fff8ee}
+
+  /* 底部 */
+  .tabs{display:flex;background:linear-gradient(180deg,#3a2718,#2b1d12);color:#dcc9a4;font-size:12px}
+  .tabs div{flex:1;text-align:center;padding:9px 0 11px;border-top:1px solid #55381f}
+  .tabs div.on{color:#f0d79a;font-weight:800}
+
+  .note{margin-top:16px;font-size:13px;color:#9aa3ad;line-height:1.7}
+  .mark{outline:2px dashed #ff9d5c;outline-offset:4px;border-radius:50%}
+</style>
+</head>
+<body>
+<main>
+  <h1>只加一顆「今日」icon</h1>
+  <p class="lead">左邊是你現在的首頁，我沒動版面，只在「字體」左邊加一顆。切換看兩種狀態。</p>
+
+  <div class="switch">
+    <button id="b-on" class="on">狀態 A：今天有集</button>
+    <button id="b-off">狀態 B：今天沒有</button>
+  </div>
+
+  <div class="phone">
+    <div class="wood">
+      <div class="top">
+        <div class="brand">
+          <div class="mk">NO.1</div>
+          <div>
+            <div class="on">ON AIR</div>
+            <div class="nm">光碼電台</div>
+          </div>
+        </div>
+        <div class="badge">未播</div>
+      </div>
+
+      <div class="tag">滑一下，十個頻道，二百個故事</div>
+
+      <div style="display:flex;justify-content:flex-end;align-items:center;gap:10px;margin-top:-6px">
+        <!-- ★ 新增 -->
+        <div class="today mark" id="todayBtn">
+          <span class="dot"></span>
+          <span class="d">今日</span>
+          <span class="t" id="todayNo">04</span>
+        </div>
+        <div class="fontbtn">字體</div>
+      </div>
+
+      <div class="dial">
+        <div>01<i></i></div><div>02<i></i></div><div>03<i></i></div><div>04<i></i></div><div>05<i></i></div>
+        <div>06<i></i></div><div>07<i></i></div><div>08<i></i></div><div>09<i></i></div><div>10<i></i></div>
+      </div>
+
+      <div class="chips">
+        <div class="chip on">全部<small>10</small></div>
+        <div class="chip">🎁 附好物<small>7</small></div>
+        <div class="chip">📖 純故事<small>3</small></div>
+        <div class="chip">❤️ 01. 愛</div>
+      </div>
+
+      <div class="card">
+        <div class="thumb" style="background:linear-gradient(140deg,#cbb79a,#8d7657)">☕</div>
+        <div class="c-body">
+          <div class="c-no">#001 <span class="cat">❤️ 01. 愛</span> ｜ 夫妻相守</div>
+          <div class="c-t">結婚五十週年的那杯熱芝麻拿鐵：輕度失智的林伯伯忘了日期，卻沒忘記幫老伴溫牛奶</div>
+          <div class="c-d">記憶會隨歲月慢慢變淡，但刻在骨子裡的不變。每天早上七點，林伯伯依然站在廚房…</div>
+          <div class="c-row"><span class="play">▶ 15 秒試聽</span><span class="pill">❤️ 純故事</span></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="thumb" style="background:linear-gradient(140deg,#b9a98f,#6f5b41)">☕</div>
+        <div class="c-body">
+          <div class="c-no">#002 <span class="cat">🤝 02. 饒恕</span> ｜ 父子和解</div>
+          <div class="c-t">冷戰十年的父子，因為中秋節寄來的一盒錄音濾掛咖啡紅了眼眶</div>
+          <div class="c-d">說不出口的那句「對不起，爸很以你為傲」，透過咖啡包上的 60 秒語音 QR Code…</div>
+          <div class="c-row"><span class="play">▶ 15 秒試聽</span><span class="pill">❤️ 純故事</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <div class="on">📻 聽故事</div>
+      <div>🛍️ 逛好物</div>
+      <div>🙏 關於</div>
+    </div>
+  </div>
+
+  <p class="note">
+    <b>行為：</b>狀態 A 點 icon → 直接播今天那一集（不進清單）；紅點代表「今天還沒聽」。<br>
+    <b>狀態 B：</b>今天還沒上架 → icon 變灰、紅點消失，點了跳一行字「今天還沒上架」。<br>
+    <b>數字 04：</b>今天那一集是第幾集（不是日期），長輩可以用它跟節目表對。
+  </p>
+</main>
+
+<script>
+const on = document.getElementById('b-on');
+const off = document.getElementById('b-off');
+const btn = document.getElementById('todayBtn');
+const no = document.getElementById('todayNo');
+
+on.onclick = () => {
+  on.classList.add('on'); off.classList.remove('on');
+  btn.classList.remove('off'); no.textContent = '04';
+};
+off.onclick = () => {
+  off.classList.add('on'); on.classList.remove('on');
+  btn.classList.add('off'); no.textContent = '—';
+};
+</script>
+</body>
+</html>

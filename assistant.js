@@ -229,10 +229,11 @@
       return `${k + 1}. ${i.name}  ×${i.qty}  ${l.tier ? '（' + pctLabel(l.tier) + '）' : ''} ${H.money(l.amount)}`;
     }).join('\n');
 
-    const sub = server ? server.subtotal : c.sub;
-    const disc = server ? server.discount : c.discount;
-    const ship = server ? server.shipping : c.ship;
-    const total = server ? server.total : c.total;
+    // 伺服器回的是「元」，這裡統一換成分（前端一律用分）
+    const sub = server ? Math.round(server.subtotal * 100) : c.sub;
+    const disc = server ? Math.round(server.discount * 100) : c.discount;
+    const ship = server ? Math.round(server.shipping * 100) : c.ship;
+    const total = server ? Math.round(server.total * 100) : c.total;
 
     const text =
       '【光碼電台・好物訂單】\n' +
@@ -308,7 +309,7 @@
     const o = buildOrder(server);
     lastOrder = o;
     say(o.text);
-    setChips(['用 LINE 傳', '存成 txt', '複製']);
+    setChips(['➕ 加 LINE 好友', '用 LINE 傳', '存成 txt', '複製']);
     if (server) { cart.items = []; saveCart(); refreshDot(); }
   }
 
@@ -380,6 +381,10 @@
       if (v === '結帳') return setTimeout(checkout, 120);
       if (v === '繼續逛') { setChips(['送長輩', '自己喝', '500 元以下']); return; }
       if (v === '清空') { cart.items = []; saveCart(); refreshDot(); return say('已清空。'); }
+      if (v === '加 LINE 好友' || v === '➕ 加 LINE 好友') {
+        location.href = 'https://line.me/ti/p/6JEefKVPSw';
+        return;
+      }
       if (v === '用 LINE 傳') {
         if (!lastOrder) return say('先按「結帳」產生訂單。');
         shareToLine(lastOrder.text);

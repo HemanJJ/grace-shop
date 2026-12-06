@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>底部導覽改版・阿光在中間</title>
+<style>
+  :root{--wood1:#6b4b2f;--wood2:#4a3220;--gold:#e7c982;--cream:#f3e6cc;--ink:#2b2118;--line:#e6ddd2}
+  *{box-sizing:border-box}
+  body{margin:0;padding:22px 14px 60px;font:16px/1.6 -apple-system,"PingFang TC","Noto Sans TC",sans-serif;background:#20262e;color:#e8e6e1}
+  main{max-width:430px;margin:0 auto}
+  h1{font-size:17px;margin:0 0 4px;color:#fff}
+  .lead{font-size:13px;color:#9aa3ad;margin-bottom:14px}
+  .phone{border-radius:20px;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.45);position:relative}
+  .wood{background:repeating-linear-gradient(92deg,rgba(0,0,0,.1) 0 3px,rgba(255,255,255,.03) 3px 26px),linear-gradient(160deg,var(--wood1),var(--wood2));padding:14px 12px 120px;min-height:430px}
+  .muted{color:#c9b898;font-size:13px}
+  .card{background:linear-gradient(180deg,#fdf8ec,#f6ecd6);border:1px solid #d8c39a;border-radius:10px;padding:12px;margin-bottom:10px;color:var(--ink)}
+  .card b{font-size:15px}
+
+  /* ===== 底部導覽 ===== */
+  .nav{
+    position:absolute;left:0;right:0;bottom:0;height:86px;
+    background:linear-gradient(180deg,#3a2718,#241a12);
+    border-top:1px solid #55381f;
+    display:grid;grid-template-columns:1fr 1fr 1fr;align-items:end;
+  }
+  .nav .item{padding:10px 0 14px;text-align:center;color:#cbb490;font-size:12px}
+  .nav .item .ico{display:block;font-size:19px;margin-bottom:2px;opacity:.9}
+
+  /* 中間的大圓 */
+  .nav .mid{position:relative;display:flex;justify-content:center}
+  .avatar{
+    position:absolute;bottom:16px;
+    width:88px;height:88px;border-radius:50%;
+    border:3px solid var(--gold);
+    background:radial-gradient(circle at 35% 30%,#f6dfa6,#c9a86a);
+    box-shadow:0 0 0 6px rgba(231,201,130,.18),0 10px 24px rgba(0,0,0,.45);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    overflow:hidden;cursor:pointer;
+  }
+  .avatar .cup{font-size:30px;line-height:1;margin-bottom:2px;position:relative;z-index:2}
+  .avatar .txt{position:relative;z-index:2;font-weight:900;font-size:15px;color:#3a2718;text-shadow:0 1px 0 rgba(255,255,255,.5)}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .nav .label{position:absolute;bottom:0;width:100%;text-align:center;font-size:12px;color:var(--gold);font-weight:800;letter-spacing:.04em}
+
+  .note{margin-top:16px;font-size:13px;color:#9aa3ad;line-height:1.8}
+  .note b{color:#e7c982}
+  .switch{display:flex;gap:8px;margin-bottom:12px}
+  .switch button{flex:1;font:inherit;font-size:13px;padding:8px;border-radius:10px;border:1px solid #3d4652;background:#2b333d;color:#cfd6de;cursor:pointer}
+  .switch button.on{background:#e7c982;color:#2b2118;border-color:#e7c982;font-weight:700}
+
+  /* 面板打開的樣子 */
+  .panel{position:absolute;left:0;right:0;bottom:0;height:58%;background:#fbf7ef;border-radius:18px 18px 0 0;display:none;flex-direction:column;color:#2b2118}
+  .panel.on{display:flex}
+  .p-head{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid #e8ddc9}
+  .p-ava{width:34px;height:34px;border-radius:50%;background:#22402f;color:#f3dcaa;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px}
+  .p-head b{font-size:15px}
+  .p-head small{display:block;font-size:11px;color:#8a7c6d}
+  .p-body{flex:1;padding:12px 14px;font-size:14px}
+  .bubble{background:#fff;border:1px solid #e8ddc9;border-radius:12px;padding:9px 12px;margin-bottom:8px;max-width:85%}
+  .p-chips{display:flex;gap:6px;padding:8px 12px;border-top:1px solid #eee4d2;flex-wrap:wrap}
+  .p-chips span{font-size:12.5px;padding:6px 11px;border-radius:999px;border:1px solid #d8c8a8;background:#fdf8ec;color:#5b4a30}
+</style>
+</head>
+<body>
+<main>
+  <h1>底部導覽：阿光在中間</h1>
+  <p class="lead">三格：逛好物 ｜ 大圓（阿光）｜ 關於。阿光就是你的小禾，這個站上叫阿光；它在這裡的任務是賣咖啡。</p>
+
+  <div class="switch">
+    <button id="b1" class="on">收合</button>
+    <button id="b2">打開阿光</button>
+  </div>
+
+  <div class="phone">
+    <div class="wood">
+      <div class="muted" style="margin-bottom:10px">（上面這塊是你原本的故事內容，我沒動）</div>
+      <div class="card"><b>結婚五十週年的那杯熱芝麻拿鐵</b><div class="muted">01. 愛 ｜ #001 ｜ 15 秒試聽</div></div>
+      <div class="card"><b>冷戰十年的父子，因為一盒錄音咖啡紅了眼眶</b><div class="muted">02. 饒恕 ｜ #002 ｜ 15 秒試聽</div></div>
+    </div>
+
+    <div class="panel" id="panel">
+      <div class="p-head">
+        <div class="p-ava">阿光</div>
+        <div><b>阿光</b><small>陪你挑一支咖啡</small></div>
+      </div>
+      <div class="p-body">
+        <div class="bubble">我是阿光，這個電台的店員。<br>想找咖啡、送長輩，或問團購，直接跟我說。</div>
+      </div>
+      <div class="p-chips"><span>今天想喝咖啡</span><span>送長輩</span><span>我要團購</span><span>怎麼買</span></div>
+    </div>
+
+    <div class="nav">
+      <div class="item"><span class="ico">🛍️</span>逛好物</div>
+      <div class="mid">
+        <div class="avatar" id="ava">
+          <span class="cup">☕</span>
+          <span class="txt">阿光</span>
+        </div>
+      </div>
+      <div class="item"><span class="ico">🙏</span>關於</div>
+    </div>
+  </div>
+
+  <p class="note">
+    <b>改動四點：</b><br>
+    ① 底部只留三格，<b>聽故事拿掉</b>（那就是首頁，不用再多一個入口）。<br>
+    ② 中間換成一顆 <b>88px 的大圓</b>，凸出導覽列，比左右兩格高，手指好按。<br>
+    ③ 圓裡面是<b>咖啡杯＋「阿光」</b>。黑膠唱片不動——那是「今日故事」那顆，跟這件事分開。<br>
+    ④ 原本浮在右下的「購物小助理」<b>收掉</b>，購物車改從「逛好物」進去。
+  </p>
+</main>
+
+<script>
+const b1=document.getElementById('b1'), b2=document.getElementById('b2'), panel=document.getElementById('panel');
+b1.onclick=()=>{ b1.classList.add('on'); b2.classList.remove('on'); panel.classList.remove('on'); };
+b2.onclick=()=>{ b2.classList.add('on'); b1.classList.remove('on'); panel.classList.add('on'); };
+document.getElementById('ava').onclick=()=>b2.click();
+</script>
+</body>
+</html>
