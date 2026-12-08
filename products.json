@@ -22,29 +22,6 @@
     "sort": 1
   },
   {
-    "id": "P002",
-    "storyIds": [
-      "reconcile-forgiveness"
-    ],
-    "category": "其他好物",
-    "tag": "🎁 客製化親口錄音・把愛說出口",
-    "title": "【破冰與和解】親口錄音客製化 10×12cm 故事濾掛咖啡禮盒（10包入）",
-    "price": "NT$ 590 / 盒（含代轉製 60 秒家人語音 QR Code）",
-    "priceNum": 590,
-    "unit": "盒",
-    "img": "https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?auto=format&fit=crop&w=800&q=80",
-    "desc": "把說不出口的道歉、感謝與叮嚀錄進咖啡包裡，讓收禮的家人手機一掃就聽見您的聲音。",
-    "features": [
-      "支援手機 LINE 語音直接轉製專屬 QR Code",
-      "10×12cm 溫暖手繪風外袋小量印製",
-      "溫和中深焙堅果可可風味，長輩與年輕人都愛喝"
-    ],
-    "active": false,
-    "cost": null,
-    "boxQty": null,
-    "sort": 2
-  },
-  {
     "id": "P012",
     "storyIds": [
       "honey-longan"
@@ -65,6 +42,29 @@
     ],
     "active": true,
     "cost": 500,
+    "boxQty": null,
+    "sort": 2
+  },
+  {
+    "id": "P002",
+    "storyIds": [
+      "reconcile-forgiveness"
+    ],
+    "category": "其他好物",
+    "tag": "🎁 客製化親口錄音・把愛說出口",
+    "title": "【破冰與和解】親口錄音客製化 10×12cm 故事濾掛咖啡禮盒（10包入）",
+    "price": "NT$ 590 / 盒（含代轉製 60 秒家人語音 QR Code）",
+    "priceNum": 590,
+    "unit": "盒",
+    "img": "https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?auto=format&fit=crop&w=800&q=80",
+    "desc": "把說不出口的道歉、感謝與叮嚀錄進咖啡包裡，讓收禮的家人手機一掃就聽見您的聲音。",
+    "features": [
+      "支援手機 LINE 語音直接轉製專屬 QR Code",
+      "10×12cm 溫暖手繪風外袋小量印製",
+      "溫和中深焙堅果可可風味，長輩與年輕人都愛喝"
+    ],
+    "active": false,
+    "cost": null,
     "boxQty": null,
     "sort": 3
   },
