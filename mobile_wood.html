@@ -292,7 +292,26 @@ body{
 .pcard .pr small{font-family:var(--sans);font-size:.56rem;color:var(--ink-3);font-weight:400}
 .pcard .sc{font-size:.74rem;color:var(--ink-3);margin-top:5px;letter-spacing:.04em}
 
+
+/* ===== 商品詳情頁（手機閱讀） ===== */
+#productPage .inner{padding:0 14px 170px}
+#productPage .pcard.pv{display:block;overflow:visible;border-radius:10px}
+#productPage{overflow-x:hidden}
+#productPage .inner{width:100%;max-width:100%;box-sizing:border-box}
+#productPage .pcard.pv{width:100%;max-width:100%;box-sizing:border-box}
+#productPage .pcard.pv .im{width:100%;height:240px;padding-top:0;aspect-ratio:auto;max-height:none;position:relative;overflow:hidden;border-radius:10px}
+#productPage .pcard.pv .im img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#productPage .pcard.pv .in{padding:16px 16px 18px}
+#productPage .pcard.pv h4{font-size:1.14rem;line-height:1.55;letter-spacing:.01em}
+#productPage .pvdesc{font-size:.98rem;line-height:1.95;color:#3a2c1e;word-break:break-word}
+#productPage .layer{font-size:.95rem}
+#productPage .layer ul{line-height:2.05;padding-left:18px}
+#productPage .rel{flex-wrap:wrap;overflow:visible}
+#productPage .rel .r{flex:1 1 100%;padding:12px 14px}
+
 /* 底部固定 CTA（商品詳情） */
+.fixcta a{padding-right:56px;font-size:.95rem}
+body:has(#productPage.show) .as-fab{bottom:150px !important}
 .fixcta{
   position:fixed; left:0; right:0; bottom:calc(56px + env(safe-area-inset-bottom)); z-index:2147483002; display:none;
   max-width:560px; margin:0 auto; padding:10px 14px; background:rgba(24,13,8,.97);
@@ -521,7 +540,7 @@ body::before{
   <div class="inner" id="productBody"></div>
 </div>
 
-<div class="fixcta" id="fixcta"><a class="fablinebtn" href="./line">💬 加購物小助理好友・用 LINE Pay 帶回家</a></div>
+<div class="fixcta" id="fixcta"><a class="fablinebtn" href="./line">💬 加小助理好友・LINE Pay 付款</a></div>
 
 <script>
 /* ================= 資料 ================= */
@@ -980,13 +999,13 @@ function openProduct(pid){
   const p = PMAP[pid]; if(!p) return;
   const sts = (p.storyIds||[]).map(id=>STORIES.find(s=>s.id===id)).filter(Boolean);
   $('#productBody').innerHTML = `
-    <div class="pcard" style="cursor:default">
+    <div class="pcard pv" style="cursor:default">
       <div class="im" style="aspect-ratio:4/3">${p.img?`<img src="${p.img.replace(/w=\d+/,'w=700')}" onerror="this.remove()">`:''}</div>
       <div class="in" style="padding:15px">
         <div style="font-size:.66rem;color:var(--ink-3);letter-spacing:.1em;margin-bottom:6px">${p.tag||''}</div>
         <h4 style="-webkit-line-clamp:unset;min-height:0;font-size:1rem;line-height:1.5">${p.title||''}</h4>
         <div class="pr" style="font-size:1.2rem;margin:8px 0">${money(p.priceNum)}<small> /${p.unit||'份'}</small></div>
-        <div style="font-size:.78rem;color:var(--ink-2);line-height:1.75">${p.desc||''}</div>
+        <div class="pvdesc">${p.desc||''}</div>
       </div>
     </div>
     ${(p.features||[]).length ? `<div class="layer" style="margin-top:12px">
@@ -995,8 +1014,8 @@ function openProduct(pid){
         ${p.features.map(f=>`<li>${f}</li>`).join('')}
       </ul></div>` : ''}
     ${sts.length ? `<div style="color:#c8a97c;font-size:.72rem;letter-spacing:.12em;margin-top:18px">帶你走到這件好物的故事</div>
-      <div class="rel">${sts.map(s=>`<div class="r" onclick="closePage();setTimeout(()=>openStory('${s.id}'),260)">
-        <div class="n">#${pad3(s.sort)}</div><div class="tt">${s.title||''}</div></div>`).join('')}</div>` : ''}
+      <div class="rel">${sts.map(s=>{const idx=STORIES.filter(x=>x.status!=='demo').sort((a,b)=>(a.sort||0)-(b.sort||0)).findIndex(x=>x.id===s.id)+1;return `<div class="r" onclick="closePage();setTimeout(()=>openStory('${s.id}'),260)">
+        <div class="n">#${pad3(idx)}</div><div class="tt">${s.title||''}</div></div>`}).join('')}</div>` : ''}
     <div style="height:8px"></div>`;
   const page = $('#productPage');
   page.classList.add('show'); page.scrollTop = 0;
