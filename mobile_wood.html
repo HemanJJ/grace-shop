@@ -835,6 +835,10 @@ async function loadToday(){
 
 function playStory(id, preview15){
   const s = STORIES.find(x=>x.id===id); if(!s) return;
+  if(!s.mp3File){
+    alert('這一集的語音還在錄，先看文字故事。');
+    return;
+  }
   clearTimeout(previewTimer);
 
   /* 同一集再按一次：暫停 / 繼續（試聽與全文都一樣） */

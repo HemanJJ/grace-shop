@@ -46,7 +46,9 @@
   },
   {
     "id": "P012",
-    "storyIds": [],
+    "storyIds": [
+      "honey-longan"
+    ],
     "category": "蜂蜜",
     "tag": "🐝 龍眼花＋咸豐草花期・每瓶有產地 QR",
     "title": "【小蜜蜂的陽光】台灣龍眼蜜．咸豐草",
